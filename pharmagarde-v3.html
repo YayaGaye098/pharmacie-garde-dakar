@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaGarde Dakar v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g:#00C37A; --gd:#009960; --gp:rgba(0,195,122,0.12);
+  --night:#0A1628; --n2:#0f1f3d; --n3:#162950;
+  --text:#e8f4ff; --dim:#7a99c0;
+  --acc:#FFD166; --red:#FF5A5F; --blue:#5B9BFF;
+  --card:rgba(255,255,255,0.04);
+  --bd:rgba(255,255,255,0.09);
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Syne',sans-serif;background:var(--night);color:var(--text);}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 80% 5%,rgba(0,195,122,0.09) 0%,transparent 55%),radial-gradient(ellipse 50% 60% at 5% 90%,rgba(91,155,255,0.06) 0%,transparent 55%);pointer-events:none;z-index:0;}
+
+/* NAV */
+nav{position:relative;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:rgba(10,22,40,0.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);height:56px;flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--g),var(--gd));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.logo-text{font-size:17px;font-weight:800;letter-spacing:-0.5px;line-height:1.1;}
+.logo-text span{color:var(--g);}
+.logo-sub{font-size:9px;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:.5px;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.badge{display:flex;align-items:center;gap:6px;background:var(--gp);border:1px solid rgba(0,195,122,0.3);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;color:var(--g);cursor:default;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.nbtn{padding:6px 14px;border-radius:8px;border:1px solid rgba(255,90,95,0.35);background:rgba(255,90,95,0.1);color:var(--red);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;}
+.nbtn:hover{background:rgba(255,90,95,0.2);}
+
+/* LAYOUT */
+.app{display:flex;height:calc(100vh - 56px);}
+
+/* SIDEBAR */
+.sidebar{width:365px;min-width:320px;display:flex;flex-direction:column;border-right:1px solid var(--bd);z-index:100;background:rgba(10,22,40,0.8);backdrop-filter:blur(18px);flex-shrink:0;}
+.tabs{display:flex;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.tab{flex:1;padding:11px 4px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--dim);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;transition:.2s;letter-spacing:.2px;}
+.tab.on{color:var(--g);border-bottom-color:var(--g);}
+.panel{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+.panel.hide{display:none;}
+
+/* SEARCH */
+.search-wrap{padding:10px 12px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;transition:.2s;}
+.sbox:focus-within{border-color:rgba(0,195,122,.5);box-shadow:0 0 0 3px rgba(0,195,122,.06);}
+.sbox input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;}
+.sbox input::placeholder{color:var(--dim);}
+.chips{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--bd);scrollbar-width:none;flex-shrink:0;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;padding:4px 11px;border-radius:999px;font-size:10px;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--dim);cursor:pointer;transition:.2s;letter-spacing:.2px;}
+.chip.on,.chip:hover{background:rgba(0,195,122,.15);border-color:var(--g);color:var(--g);}
+.chip.open-chip.on{background:rgba(0,195,122,.15);border-color:var(--g);color:var(--g);}
+.sort-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.sort-bar span{font-size:10px;color:var(--dim);font-weight:600;}
+.sbtn2{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--dim);cursor:pointer;transition:.2s;font-family:'Syne',sans-serif;}
+.sbtn2.on{background:rgba(0,195,122,.15);border-color:var(--g);color:var(--g);}
+
+/* LIST */
+.plist{flex:1;overflow-y:auto;padding:8px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;min-height:0;}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px 13px;margin-bottom:7px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+.pc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);opacity:0;transition:.2s;}
+.pc:hover,.pc.sel{border-color:rgba(0,195,122,.35);background:rgba(255,255,255,.055);}
+.pc:hover::before,.pc.sel::before{opacity:1;}
+.pc.sel{background:rgba(0,195,122,.05);}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:5px;}
+.pn{font-size:13px;font-weight:800;line-height:1.2;}
+.ob{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(0,195,122,.13);color:var(--g);border:1px solid rgba(0,195,122,.3);flex-shrink:0;}
+.cb{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(255,90,95,.1);color:var(--red);border:1px solid rgba(255,90,95,.25);flex-shrink:0;}
+.pm{display:flex;gap:8px;font-size:10px;color:var(--dim);margin-bottom:7px;flex-wrap:wrap;}
+.pa{display:flex;gap:5px;}
+.bs{flex:1;padding:6px 5px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--text);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;transition:.2s;}
+.bs:hover{background:rgba(255,255,255,.08);}
+.bc{background:rgba(0,195,122,.08);border-color:rgba(0,195,122,.28);color:var(--g);}
+.bc:hover{background:rgba(0,195,122,.18);}
+.br{background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.28);color:var(--acc);}
+.br:hover{background:rgba(255,209,102,.18);}
+.bi{background:rgba(91,155,255,.07);border-color:rgba(91,155,255,.25);color:var(--blue);}
+.bi:hover{background:rgba(91,155,255,.16);}
+
+/* MAP */
+.map-wrap{flex:1;position:relative;min-width:0;}
+#map{width:100%;height:100%;}
+/* Google Maps API key notice */
+.apikey-notice{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:500;background:rgba(10,22,40,.97);
+  border:1px solid rgba(255,209,102,.4);border-radius:16px;
+  padding:24px 28px;max-width:380px;width:90%;text-align:center;
+  backdrop-filter:blur(20px);
+  display:none;
+}
+.apikey-notice.show{display:block;}
+.apikey-notice h3{color:var(--acc);font-size:16px;margin-bottom:8px;}
+.apikey-notice p{font-size:12px;color:var(--dim);line-height:1.6;margin-bottom:14px;}
+.apikey-notice input{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:9px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;margin-bottom:10px;transition:.2s;}
+.apikey-notice input:focus{border-color:rgba(0,195,122,.5);}
+.apikey-notice button{width:100%;padding:10px;border-radius:9px;background:var(--g);border:none;color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:.2s;}
+.apikey-notice button:hover{background:var(--gd);}
+
+/* Map controls */
+.map-ctrl{position:absolute;top:12px;right:12px;z-index:400;display:flex;flex-direction:column;gap:7px;}
+.mc{width:38px;height:38px;background:rgba(10,22,40,.92);border:1px solid var(--bd);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim);font-size:14px;transition:.2s;backdrop-filter:blur(10px);}
+.mc:hover{color:var(--g);border-color:rgba(0,195,122,.4);}
+#locbtn{position:absolute;bottom:68px;right:12px;z-index:400;background:var(--g);border:none;border-radius:10px;padding:9px 14px;color:#000;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(0,195,122,.35);transition:.2s;}
+#locbtn:hover{background:var(--gd);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,195,122,.45);}
+
+/* Stats bar */
+.stats{position:absolute;bottom:0;left:0;right:0;z-index:400;display:flex;background:rgba(10,22,40,.93);backdrop-filter:blur(16px);border-top:1px solid var(--bd);}
+.st{flex:1;padding:9px;text-align:center;border-right:1px solid var(--bd);}
+.st:last-child{border:none;}
+.sn{font-size:18px;font-weight:800;color:var(--g);font-family:'Space Mono',monospace;}
+.sl{font-size:10px;color:var(--dim);margin-top:1px;}
+
+/* Route info bar */
+#routebar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:500;background:rgba(10,22,40,.97);border:1px solid rgba(0,195,122,.4);border-radius:11px;padding:8px 14px;display:none;align-items:center;gap:10px;backdrop-filter:blur(20px);font-size:12px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.4);white-space:nowrap;max-width:90%;}
+#routebar.show{display:flex;}
+#routebar .rd{color:var(--g);}
+#rcbtn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px;padding:0 2px;}
+
+/* Info Window custom */
+.iw{font-family:'Syne',sans-serif;font-size:12px;min-width:200px;color:#1a1a2e;}
+.iw h4{font-size:13px;font-weight:800;margin-bottom:5px;}
+.iw .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.iw .lb{padding:5px 10px;border-radius:7px;border:none;cursor:pointer;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;}
+.iw .lb.g{background:#e6fff5;color:#009960;}
+.iw .lb.y{background:#fff8e0;color:#b38000;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0;}
+.chat-hdr{padding:10px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.cav{width:36px;height:36px;background:linear-gradient(135deg,var(--g),#00a868);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ct{font-weight:800;font-size:13px;}
+.cs{font-size:10px;color:var(--dim);margin-top:1px;}
+.msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;min-height:0;}
+.msg{display:flex;gap:6px;align-items:flex-end;}
+.msg.u{flex-direction:row-reverse;}
+.mb{max-width:80%;padding:9px 13px;border-radius:14px;font-size:12px;line-height:1.6;}
+.msg.b .mb{background:var(--card);border:1px solid var(--bd);border-bottom-left-radius:3px;}
+.msg.u .mb{background:rgba(0,195,122,.13);border:1px solid rgba(0,195,122,.25);border-bottom-right-radius:3px;}
+.mi{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:var(--card);border:1px solid var(--bd);}
+.typ span{width:5px;height:5px;border-radius:50%;background:var(--dim);display:inline-block;animation:ty 1.2s infinite;}
+.typ span:nth-child(2){animation-delay:.2s;}
+.typ span:nth-child(3){animation-delay:.4s;}
+@keyframes ty{0%,60%,100%{opacity:.3;transform:translateY(0);}30%{opacity:1;transform:translateY(-3px);}}
+.qr-row{display:flex;gap:5px;padding:0 10px 8px;flex-wrap:wrap;flex-shrink:0;}
+.qr{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--dim);cursor:pointer;transition:.2s;}
+.qr:hover{background:rgba(0,195,122,.1);border-color:rgba(0,195,122,.3);color:var(--g);}
+.cin-row{padding:9px 10px;border-top:1px solid var(--bd);display:flex;gap:7px;flex-shrink:0;}
+.cin{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:8px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;outline:none;resize:none;transition:.2s;max-height:65px;}
+.cin:focus{border-color:rgba(0,195,122,.5);}
+.cin::placeholder{color:var(--dim);}
+.send{width:38px;height:38px;border-radius:9px;background:var(--g);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#000;align-self:flex-end;transition:.2s;font-weight:800;}
+.send:hover{background:var(--gd);transform:scale(1.05);}
+
+/* Source tag */
+.src{font-size:10px;color:var(--dim);background:rgba(255,255,255,.04);padding:2px 7px;border-radius:5px;border:1px solid var(--bd);display:inline-block;margin-top:5px;}
+
+/* Urgence panel */
+.urg-wrap{flex:1;overflow-y:auto;padding:10px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;min-height:0;}
+.ucard{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ucall{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;transition:.2s;white-space:nowrap;}
+.ucall:hover{filter:brightness(1.15);}
+.wbox{border-radius:12px;padding:13px;margin-bottom:8px;}
+
+/* Fade-in */
+@keyframes fin{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.pc{animation:fin .3s ease backwards;}
+
+/* Mobile responsive */
+@media(max-width:720px){
+  .sidebar{position:absolute;bottom:0;left:0;right:0;width:100%!important;min-width:unset;height:55vh;z-index:300;}
+  .map-wrap{height:45vh;position:relative;}
+  .app{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">💊</div>
+    <div>
+      <div class="logo-text">Pharma<span>Garde</span></div>
+      <div class="logo-sub">DAKAR · v3.0 · Google Maps</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="badge"><div class="dot"></div><span id="nc">12</span>&nbsp;ouvertes</div>
+    <button class="nbtn" onclick="call('15')">🚨 SAMU 15</button>
+  </div>
+</nav>
+
+<div class="app">
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar">
+  <div class="tabs">
+    <button class="tab on" onclick="swTab('list',this)">📋 Pharmacies</button>
+    <button class="tab" onclick="swTab('chat',this)">💬 PharmIA</button>
+    <button class="tab" onclick="swTab('urgence',this)">🚨 Urgences</button>
+  </div>
+
+  <!-- LISTE -->
+  <div class="panel" id="p-list">
+    <div class="search-wrap">
+      <div class="sbox">
+        <span style="color:var(--dim);font-size:14px">🔍</span>
+        <input id="si" type="text" placeholder="Pharmacie, commune, médicament…" oninput="filt()">
+        <span id="clr" style="color:var(--dim);cursor:pointer;display:none;font-size:13px" onclick="clrS()">✕</span>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip on" onclick="fC('Toutes',this)">Toutes</button>
+      <button class="chip" onclick="fC('Plateau',this)">Plateau</button>
+      <button class="chip" onclick="fC('Almadies',this)">Almadies</button>
+      <button class="chip" onclick="fC('Parcelles',this)">Parcelles</button>
+      <button class="chip" onclick="fC('Pikine',this)">Pikine</button>
+      <button class="chip" onclick="fC('Dakar Centre',this)">Dakar Centre</button>
+      <button class="chip" onclick="fC('Ouakam',this)">Ouakam</button>
+      <button class="chip open-chip" id="ochip" onclick="fOpen(this)">● Ouvertes</button>
+    </div>
+    <div class="sort-bar">
+      <span>Trier :</span>
+      <button class="sbtn2 on" onclick="sSort('dist',this)">📏 Distance</button>
+      <button class="sbtn2" onclick="sSort('name',this)">A–Z</button>
+      <button class="sbtn2" onclick="sSort('open',this)">Ouvertes</button>
+    </div>
+    <div class="plist" id="plist"></div>
+  </div>
+
+  <!-- PHARMAI -->
+  <div class="panel hide" id="p-chat">
+    <div class="chat-wrap">
+      <div class="chat-hdr">
+        <div class="cav">🤖</div>
+        <div>
+          <div class="ct">PharmIA — Conseiller Santé</div>
+          <div class="cs">OMS · PNLP Sénégal · VIDAL · CRAT 2025 · ERC 2025</div>
+        </div>
+      </div>
+      <div class="msgs" id="msgs">
+        <div class="msg b">
+          <div class="mi">💊</div>
+          <div class="mb">Bonjour ! Je suis <b>PharmIA</b>. Mes données sont issues de l'<b>OMS</b>, du <b>PNLP Sénégal</b>, du <b>VIDAL</b>, du <b>CRAT 2025</b> (médicaments grossesse) et des recommandations <b>ERC 2025</b> (premiers secours).<br><br>Je réponds sur : paludisme, fièvre, grossesse, urgences, posologies, interactions…<br><br><span class="src">⚠️ Conseil informatif uniquement — consultez toujours un professionnel de santé</span></div>
+        </div>
+      </div>
+      <div class="qr-row" id="qrrow">
+        <button class="qr" onclick="sQ(this)">🦟 Paludisme</button>
+        <button class="qr" onclick="sQ(this)">🌡️ Fièvre enfant</button>
+        <button class="qr" onclick="sQ(this)">🤰 Grossesse & médicaments</button>
+        <button class="qr" onclick="sQ(this)">🚨 RCP / Arrêt cardiaque</button>
+        <button class="qr" onclick="sQ(this)">💊 Interactions</button>
+        <button class="qr" onclick="sQ(this)">🩺 Premiers secours brûlure</button>
+      </div>
+      <div class="cin-row">
+        <textarea class="cin" id="ci" placeholder="Ex: Puis-je prendre de l'ibuprofène enceinte ?" rows="1" onkeydown="ck(event)"></textarea>
+        <button class="send" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- URGENCES -->
+  <div class="panel hide" id="p-urgence">
+    <div class="urg-wrap" id="urg-wrap"></div>
+  </div>
+</div>
+
+<!-- ========== MAP ========== -->
+<div class="map-wrap">
+  <div id="map"></div>
+
+  <!-- API Key notice -->
+  <div class="apikey-notice show" id="apkn">
+    <h3>🗝️ Clé Google Maps API requise</h3>
+    <p>Entrez votre clé API Google Maps pour activer la carte interactive avec itinéraires, géolocalisation et navigation en temps réel.</p>
+    <p style="font-size:11px;margin-bottom:10px;">Obtenez une clé gratuite sur <b>console.cloud.google.com</b> (Maps JavaScript API + Directions API)</p>
+    <input type="text" id="apikey-input" placeholder="AIzaSy..." />
+    <button onclick="loadGoogleMaps()">✅ Activer la carte</button>
+    <p style="font-size:10px;color:var(--dim);margin-top:8px;">La clé est stockée uniquement dans votre navigateur</p>
+  </div>
+
+  <!-- Route bar -->
+  <div id="routebar">
+    <span>🗺️ Vers </span><span class="rd" id="rdest"></span>
+    <span id="rdist" style="color:var(--acc);"></span>
+    <span id="rtime" style="color:var(--dim);font-size:11px;"></span>
+    <button id="rcbtn" onclick="closeRoute()">✕</button>
+  </div>
+
+  <!-- Map controls -->
+  <div class="map-ctrl">
+    <button class="mc" title="Trafic" onclick="toggleTraffic()">🚦</button>
+    <button class="mc" title="Vue Satellite" onclick="toggleSatellite()">🛰️</button>
+  </div>
+  <button id="locbtn" onclick="locMe()">📍 Me localiser</button>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="st"><div class="sn" id="stot">18</div><div class="sl">Pharmacies</div></div>
+    <div class="st"><div class="sn" id="sopen">12</div><div class="sl">Ouvertes</div></div>
+    <div class="st"><div class="sn" id="sdist">–</div><div class="sl">Plus proche</div></div>
+    <div class="st"><div class="sn">24h</div><div class="sl">Mise à jour</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCRIPT                                                        -->
+<!-- ============================================================ -->
+<script>
+// =================== DATA ===================
+const PHARMS = [
+  {id:1,name:"Pharmacie du Plateau",commune:"Plateau",address:"Av. L.S. Senghor, Dakar Plateau",phone:"338214020",dist:0.3,open:true,hours:"24h/24",lat:14.6953,lng:-17.4441,note:"Centrale, accès facile"},
+  {id:2,name:"Pharmacie Liberté VI",commune:"Dakar Centre",address:"Rue 10x11, Liberté 6",phone:"338241585",dist:1.2,open:true,hours:"20h–08h",lat:14.7201,lng:-17.4651,note:"Grand stock"},
+  {id:3,name:"Pharmacie des Almadies",commune:"Almadies",address:"Route des Almadies, VDN",phone:"338205510",dist:2.8,open:true,hours:"22h–07h",lat:14.7452,lng:-17.5198,note:"Près VDN"},
+  {id:4,name:"Pharmacie Ouakam Centre",commune:"Ouakam",address:"Cité Biagui, Ouakam",phone:"338203045",dist:3.1,open:false,hours:"Fermée — ouvre 08h",lat:14.7354,lng:-17.5031,note:""},
+  {id:5,name:"Pharmacie Parcelles U17",commune:"Parcelles",address:"Unité 17, Parcelles Assainies",phone:"338352200",dist:4.5,open:true,hours:"21h–07h",lat:14.7748,lng:-17.4402,note:"Parking"},
+  {id:6,name:"Pharmacie Pikine Marché",commune:"Pikine",address:"Marché Central, Pikine",phone:"338341060",dist:6.2,open:true,hours:"20h–06h",lat:14.7556,lng:-17.3882,note:"Prix accessibles"},
+  {id:7,name:"Pharmacie Point E",commune:"Dakar Centre",address:"Rue Aimé Césaire, Point E",phone:"338258712",dist:1.8,open:false,hours:"Fermée",lat:14.7082,lng:-17.4617,note:""},
+  {id:8,name:"Pharmacie Mermoz",commune:"Almadies",address:"Cité Mermoz, Sacré Cœur 3",phone:"338604455",dist:2.2,open:true,hours:"24h/24",lat:14.7183,lng:-17.4878,note:"Livraison possible"},
+  {id:9,name:"Pharmacie HLM Grand Yoff",commune:"Dakar Centre",address:"Grand Yoff, HLM",phone:"338273390",dist:3.4,open:true,hours:"22h–08h",lat:14.7302,lng:-17.4551,note:""},
+  {id:10,name:"Pharmacie Yoff Village",commune:"Almadies",address:"Yoff Village",phone:"338207180",dist:5.1,open:false,hours:"Fermée",lat:14.7563,lng:-17.5082,note:""},
+  {id:11,name:"Pharmacie Médina Blaise Diagne",commune:"Dakar Centre",address:"Av. Blaise Diagne, Médina",phone:"338226644",dist:1.5,open:true,hours:"21h–07h",lat:14.6991,lng:-17.4521,note:"Zone dense"},
+  {id:12,name:"Pharmacie Fann Résidence",commune:"Plateau",address:"Fann Résidence",phone:"338253311",dist:2.0,open:true,hours:"20h–06h",lat:14.7011,lng:-17.4712,note:"Près CHU Fann"},
+];
+
+const URGENCES_DATA = [
+  {num:"15",label:"SAMU",desc:"Urgences médicales",color:"var(--red)"},
+  {num:"17",label:"Police Secours",desc:"Urgences policières",color:"var(--blue)"},
+  {num:"18",label:"Sapeurs-Pompiers",desc:"Incendies & secours",color:"var(--acc)"},
+  {num:"1515",label:"SOS Médecins Dakar",desc:"Médecin à domicile 24h/24",color:"var(--g)"},
+  {num:"338493939",label:"CHU Aristide Le Dantec",desc:"Hôpital de référence Dakar",color:"var(--g)"},
+  {num:"338320211",label:"Hôpital Principal",desc:"Centre hospitalier Dakar",color:"var(--g)"},
+  {num:"338691818",label:"Clinique du Cap",desc:"Clinique privée de référence",color:"var(--g)"},
+];
+
+// =================== PHARMAI KB ===================
+// Sources vérifiées : OMS, PNLP Sénégal, VIDAL 2025, CRAT 2025, ERC 2025, Médecine cardiovasculaire, MSD Manuals
+const KB = {
+
+"paludisme|malaria|palu|plasmodium|fièvre paludisme|antipaludique":{
+  titre:"🦟 Paludisme (Malaria) — Protocole Sénégal",
+  corps:`<b>Symptômes :</b> fièvre ≥ 38°C, frissons, céphalées, myalgies, nausées, vomissements. Délai : 8 jours à 1 an après piqûre infectante.<br><br>
+<b>⚠️ Règle absolue au Sénégal :</b> réaliser un <b>TDR (Test de Diagnostic Rapide)</b> avant tout traitement antipaludique. Le taux de positivité du TDR est de 90% dans les structures de santé sénégalaises (PNLP 2022).<br><br>
+<b>Traitement de 1ère ligne (PNLP Sénégal 2022) :</b><br>
+• <b>Artéméther + Luméfantrine</b> (Coartem®, Artefan®) — CTA de référence, sur ordonnance<br>
+• <i>Adulte > 35 kg :</i> 4 comprimés à H0, H8, H24, H36, H48, H60<br>
+• <i>Enfant 5–15 kg :</i> 1 comprimé par prise (même schéma)<br><br>
+<b>Fièvre associée :</b><br>
+• Paracétamol 10–15 mg/kg toutes 6h (enfant) / 500 mg–1g toutes 6h (adulte)<br>
+• L'ibuprofène peut être plus efficace sur les pics fébriles palustres selon des études cliniques publiées (Gabon 2006, Thaïlande 2010)<br><br>
+<b>Prophylaxie voyage (voyageur non-immun) :</b><br>
+• Atovaquone-Proguanil (Malarone®) : 1 cp/j, de J-1 à J+7<br>
+• Doxycycline 100 mg/j (>40 kg) : de J-2 à J+28<br><br>
+<b>🚨 Signes de gravité → hospitalisation immédiate :</b><br>
+confusion, convulsions, urines foncées (marron/rouge), difficultés respiratoires, refus de boire (enfant), ictère.`,
+  src:"PNLP Sénégal 2022 · OMS Guidelines for Malaria Treatment 2023 · Malaria Journal 2008"
+},
+
+"grossesse|enceinte|allaitement|prénatal|trimestre|bébé médicament":{
+  titre:"🤰 Grossesse & Médicaments — Données CRAT / VIDAL 2025",
+  corps:`<b>✅ Paracétamol — Autorisé à tous les trimestres</b><br>
+Antalgique de référence chez la femme enceinte. Utiliser la <b>dose minimale efficace sur la durée la plus courte possible</b>. L'usage ponctuel ne présente pas de risque majeur documenté (CRAT 2025, La Boîte Rose 2025).<br><br>
+<b>🚫 Ibuprofène (AINS) — CONTRE-INDIQUÉ</b><br>
+• <b>Formellement interdit à partir du 6e mois</b> (dès la semaine 24) : risque de fermeture prématurée du canal artériel et atteinte rénale fœtale sévère — <b>même avec une seule prise</b> (ANSM · VIDAL 2025).<br>
+• Les 5 premiers mois : à éviter, sauf avis médical strict. Des données (Nature Reviews Endocrinology) suggèrent un effet perturbateur endocrinien sur le fœtus.<br><br>
+<b>🚫 Aspirine à forte dose (> 500 mg/j) — CONTRE-INDIQUÉE</b><br>
+Au-delà du 1er trimestre. À faible dose (75–100 mg), peut être prescrite pour pré-éclampsie — uniquement sur décision médicale.<br><br>
+<b>Paludisme pendant la grossesse (PNLP Sénégal) :</b><br>
+• <b>TPI (Traitement Préventif Intermittent)</b> : Sulfadoxine-Pyriméthamine (SP) — 3 comprimés en dose unique lors de chaque CPN (2e et 3e trimestre)<br>
+• Artéméther-Luméfantrine : utilisable aux 2e et 3e trimestres, sur ordonnance<br>
+• <b>Doxycycline : FORMELLEMENT CONTRE-INDIQUÉE pendant toute la grossesse</b><br><br>
+<b>Nausées de grossesse :</b> Métoclopramide ou Doxylamine sur avis médical. Gingembre (forme alimentaire) : effet documenté sur les nausées légères à modérées.<br><br>
+<b>Acide folique (Vitamine B9) :</b> 0,4 mg/j dès le projet de grossesse jusqu'à la 12e semaine — prévention des anomalies du tube neural.<br><br>
+<span style="color:var(--red);font-weight:700;">⚠️ Tout médicament pendant la grossesse doit être validé par un médecin ou pharmacien.</span>`,
+  src:"CRAT (Centre de Référence sur les Agents Tératogènes) nov. 2025 · VIDAL 2025 · ANSM · PNLP Sénégal · MSD Manuals 2023"
+},
+
+"rcp|réanimation|arrêt cardiaque|massage cardiaque|bls|secours cardiaque|défibrillateur":{
+  titre:"❤️ Arrêt Cardiaque — Protocole BLS / ERC 2025",
+  corps:`<b>Chaîne de survie (ERC 2025) :</b><br><br>
+<b>1. SÉCURITÉ</b> — Vérifiez la sécurité de la zone avant d'intervenir.<br><br>
+<b>2. ÉVALUATION</b> — La personne répond-elle ? Respire-t-elle normalement ?<br>
+• Si inconsciente + ne respire pas normalement → arrêt cardiaque confirmé.<br><br>
+<b>3. ALERTE</b> — Appelez le <b>15 (SAMU)</b> immédiatement. Si vous êtes seul, activez le haut-parleur et commencez la RCP.<br><br>
+<b>4. RCP IMMÉDIATE (C-A-B) :</b><br>
+• <b>Compressions :</b> talon de main au centre du sternum, bras tendus, enfoncer <b>5–6 cm</b>, rythme <b>100–120/min</b>. Se faire relayer toutes 2 min.<br>
+• <b>Ventilations :</b> 30 compressions / 2 insufflations (si formé). Si non formé : <b>compressions seules suffisent</b> (ERC 2025).<br>
+• <b>Enfant :</b> schéma ABC pédiatrique — 5 insufflations initiales, puis 15:2.<br><br>
+<b>5. DÉFIBRILLATEUR (DAE/AED)</b> — Utiliser dès disponible sans interrompre le MCO. Suivre les instructions vocales.<br><br>
+<b>6. TRANSMISSION</b> — À l'arrivée du SAMU : heure de l'arrêt, gestes effectués, nombre de chocs.<br><br>
+<b>🚨 NE PAS arrêter la RCP</b> avant l'arrivée des secours, sauf si la victime se réveille ou si vous êtes épuisé.<br><br>
+<b>Position Latérale de Sécurité (PLS) :</b> uniquement si la personne est inconsciente <b>mais respire normalement</b>.`,
+  src:"European Resuscitation Council (ERC) 2025 · CFRC 2025 · Médecine Cardiovasculaire – BLS 2023"
+},
+
+"brûlure|brulure|brûlé|eau chaude|feu|chaleur":{
+  titre:"🔥 Brûlures — Protocole premiers secours",
+  corps:`<b>Premiers gestes IMMÉDIATS :</b><br>
+• <b>Eau froide (15–25°C) pendant minimum 10–15 minutes</b> — commence à refroidir les tissus et réduit la profondeur de la brûlure<br>
+• Retirer bijoux et vêtements NON collés à la peau<br>
+• Couvrir avec un pansement propre ou film alimentaire (évite infection + dessèchement)<br><br>
+<b>🚫 NE JAMAIS appliquer :</b> beurre, dentifrice, huile, pommade grasse, glace ou eau glacée — ces gestes aggravent les lésions.<br><br>
+<b>Quand consulter en urgence :</b><br>
+• Brûlure > surface d'une paume de main (enfant) ou dos de main (adulte)<br>
+• Brûlure du visage, mains, pieds, organes génitaux, articulations<br>
+• Brûlure profonde (peau blanche/noire, insensible)<br>
+• Brûlure chimique ou électrique → urgences immédiates<br>
+• Victime enfant < 1 an, femme enceinte ou personne âgée<br><br>
+<b>Douleur :</b> Paracétamol (dose poids pour enfant) ou Ibuprofène adulte — si brûlure légère et pas de contre-indication.`,
+  src:"Croix-Rouge · Guide IADE Sénégal · CESU Formation · ERC 2025"
+},
+
+"saignement|hémorragie|blessure|plaie|coupure|accident|traumatisme":{
+  titre:"🩸 Saignements & Traumatismes",
+  corps:`<b>Hémorragie externe :</b><br>
+• <b>Compression directe ferme</b> avec tissu propre (compresse, linge) · minimum 10–15 minutes SANS relâcher<br>
+• Allonger la victime pour éviter le choc hypovolémique<br>
+• Si membre : surélever au-dessus du niveau du cœur<br>
+• <b>Garrot</b> : uniquement si saignement artériel massif d'un membre menaçant la vie — noter l'heure de pose, ne pas desserrer<br><br>
+<b>Traumatisme crânien :</b><br>
+• Ne pas déplacer si suspicion de fracture du rachis<br>
+• Si inconscient et respire : PLS<br>
+• Surveillance rapprochée : vomissements, confusion, perte de connaissance → urgences<br><br>
+<b>Fracture suspectée :</b><br>
+• Immobiliser sans tenter de réduire<br>
+• Attelle provisoire avec ce qui est disponible (planche, carton...)<br>
+• Appeler le 15`,
+  src:"Croix Rouge Sénégal · SAMU Dakar · Guide Premiers Secours ANPS 2024"
+},
+
+"convulsion|épilepsie|crise|convulsions":{
+  titre:"⚡ Convulsions",
+  corps:`<b>À faire :</b><br>
+• Éloigner les objets dangereux autour de la personne<br>
+• Protéger la tête (coussin, vêtement plié)<br>
+• Desserrer les vêtements serrés (col, ceinture)<br>
+• Chronomètrer la durée de la crise<br>
+• Après la crise : PLS si inconsciente et respire<br><br>
+<b>🚫 NE JAMAIS :</b><br>
+• Retenir la personne de force<br>
+• Mettre quoi que ce soit dans la bouche (risque fracture dentaire, asphyxie)<br>
+• Donner à boire pendant la crise<br><br>
+<b>Appeler le 15 si :</b><br>
+• Crise > 5 minutes<br>
+• Première crise de la vie<br>
+• Personne ne reprend pas conscience après<br>
+• Femme enceinte (risque d'éclampsie)`,
+  src:"OMS · SAMU Formation · CHU Le Dantec neurologie"
+},
+
+"tête|migraine|céphalée":{
+  titre:"🤕 Maux de tête / Migraine",
+  corps:`<b>Céphalée légère :</b> repos, obscurité, hydratation (déshydratation fréquente sous climat chaud). Paracétamol 500 mg–1g (adulte).<br><br>
+<b>⚠️ Consultez d'urgence si :</b><br>
+• Céphalée «en coup de tonnerre» brutale et intense<br>
+• Associée à fièvre + raideur de nuque → <b>méningite à éliminer</b><br>
+• Vision double, confusion, vomissements en jet<br>
+• Après traumatisme crânien<br><br>
+<b>Rappel Sénégal :</b> toute céphalée fébrile doit faire rechercher le paludisme (TDR).`,
+  src:"VIDAL 2025 · Guide Médecine Dakar · OMS"
+},
+
+"fièvre|température|38|39|40|hyperthermie":{
+  titre:"🌡️ Fièvre — Posologies validées",
+  corps:`<b>Seuils :</b> Normale < 37,5°C · Légère 37,5–38,4°C · Modérée 38,5–39,4°C · Élevée ≥ 39,5°C<br><br>
+<b>Gestes :</b> déshabiller légèrement, hydrater+++, pièce fraîche, épongeage tiède si hyperthermie majeure.<br><br>
+<b>Paracétamol :</b><br>
+• Enfant : 10–15 mg/kg toutes 6h — max 4 prises/24h · <i>Ex : 12 kg → 120–180 mg/prise</i><br>
+• Adulte : 500 mg–1g toutes 6h — max 3–4g/j (3g si alcool ou fragilité hépatique)<br><br>
+<b>Ibuprofène :</b><br>
+• Enfant > 3 mois (> 5 kg) : 7–10 mg/kg toutes 6–8h avec repas<br>
+• Adulte : 400–600 mg toutes 8h avec repas<br>
+• <b>Contre-indiqué :</b> grossesse (surtout > 6 mois), insuffisance rénale, ulcère gastrique<br><br>
+<b>⚠️ Consultez si :</b> fièvre > 3 jours, enfant < 3 mois avec T° > 38°C, ou tout contexte palustre.`,
+  src:"OMS Traitement fièvre 2023 · PubMed PMC6532580 · PNLP Sénégal"
+},
+
+"interaction|combinaison|mélange|association médicament":{
+  titre:"⚠️ Interactions médicamenteuses fréquentes",
+  corps:`<b>Associations DANGEREUSES à éviter :</b><br><br>
+• <b>Paracétamol + Alcool</b> → hépatotoxicité même à dose normale<br>
+• <b>Paracétamol + produits combinés</b> (Efferalgan + Doliprane) → surdosage fréquent<br>
+• <b>Aspirine + Ibuprofène</b> → saignements augmentés, efficacité réduite<br>
+• <b>Ibuprofène + Antihypertenseurs (IEC, ARA2)</b> → insuffisance rénale aiguë<br>
+• <b>Méfloquine + Amiodarone</b> → allongement QT cardiaque<br>
+• <b>Coartem® + Pamplemousse</b> → interaction CYP3A4 (concentration plasmatique modifiée)<br>
+• <b>Doxycycline + Antiacides (aluminium/magnésium)</b> → absorption réduite de 50%<br><br>
+<b>Règle pratique :</b> signalez TOUS vos médicaments (y compris plantes et automédication) au pharmacien avant d'associer des traitements.`,
+  src:"ANSM — Interactions médicamenteuses 2023 · OMS Essential Medicines · VIDAL 2025"
+},
+
+"diarrhée|sro|réhydratation|ventre|intestin":{
+  titre:"🤢 Diarrhée & Déshydratation",
+  corps:`<b>Priorité : réhydratation</b><br>
+• <b>SRO (Sels de Réhydratation Orale)</b> — disponible en pharmacie sans ordonnance<br>
+• Adulte : 200–400 mL après chaque selle liquide<br>
+• Enfant : 50–100 mL/kg sur 4h (déshydratation légère selon OMS)<br><br>
+<b>Médicaments :</b><br>
+• <b>Lopéramide</b> (adulte > 12 ans uniquement) : ralentit transit<br>
+• <b>Smecta</b> (enfant et adulte) : adsorbant<br>
+• <b>Zinc 20 mg/j × 10–14j</b> chez l'enfant : réduit durée et sévérité (Cochrane Review, OMS)<br><br>
+<b>⚠️ Consultez si :</b> sang dans selles, fièvre > 38,5°C, > 48h sans amélioration, signes déshydratation sévère.`,
+  src:"OMS Diarrhée 2023 · Cochrane Zinc · PNLP Sénégal"
+},
+
+};
+
+// =================== STATE ===================
+let selId=null, commune='Toutes', sortMode='dist', openOnly=false;
+let gmap=null, gmarkers={}, directionsRenderer=null, directionsService=null;
+let trafficLayer=null, trafficOn=false;
+
+// =================== INIT ===================
+document.addEventListener('DOMContentLoaded',()=>{
+  renderList();
+  renderUrgences();
+  updateStats();
+});
+
+// =================== GOOGLE MAPS ===================
+function loadGoogleMaps(){
+  const key=(document.getElementById('apikey-input').value||'').trim();
+  if(!key){alert('Veuillez entrer votre clé API Google Maps.');return;}
+  localStorage.setItem('gm_key',key);
+  document.getElementById('apkn').classList.remove('show');
+  const s=document.createElement('script');
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&callback=initMap`;
+  s.async=true; s.onerror=()=>{
+    document.getElementById('apkn').classList.add('show');
+    alert('Clé API invalide ou Maps API non activée. Vérifiez sur console.cloud.google.com');
+  };
+  document.body.appendChild(s);
+}
+
+window.initMap=function(){
+  const mapEl=document.getElementById('map');
+  gmap=new google.maps.Map(mapEl,{
+    center:{lat:14.7167,lng:-17.4677},
+    zoom:13,
+    mapTypeId:'roadmap',
+    styles:[
+      {elementType:'geometry',stylers:[{color:'#0f1f3d'}]},
+      {elementType:'labels.text.stroke',stylers:[{color:'#0a1628'}]},
+      {elementType:'labels.text.fill',stylers:[{color:'#7a99c0'}]},
+      {featureType:'road',elementType:'geometry',stylers:[{color:'#162950'}]},
+      {featureType:'road.arterial',elementType:'labels.text.fill',stylers:[{color:'#5b9bff'}]},
+      {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#1e3a6e'}]},
+      {featureType:'water',elementType:'geometry',stylers:[{color:'#071120'}]},
+      {featureType:'poi',stylers:[{visibility:'off'}]},
+      {featureType:'transit',stylers:[{visibility:'off'}]},
+    ],
+    disableDefaultUI:true,
+    zoomControl:true,
+    zoomControlOptions:{position:google.maps.ControlPosition.RIGHT_TOP},
+  });
+  directionsService=new google.maps.DirectionsService();
+  directionsRenderer=new google.maps.DirectionsRenderer({
+    map:gmap,
+    suppressMarkers:false,
+    polylineOptions:{strokeColor:'#00C37A',strokeWeight:5,strokeOpacity:.85}
+  });
+  PHARMS.forEach(p=>addGMarker(p));
+};
+
+function makeGIcon(open){
+  return {
+    path:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+    fillColor: open?'#00C37A':'#FF5A5F',
+    fillOpacity:1,strokeColor:'rgba(255,255,255,.3)',strokeWeight:1,
+    scale:1.8,anchor:new google.maps.Point(12,22)
+  };
+}
+
+function addGMarker(p){
+  const m=new google.maps.Marker({position:{lat:p.lat,lng:p.lng},map:gmap,icon:makeGIcon(p.open),title:p.name});
+  const iw=new google.maps.InfoWindow({content:`<div class="iw">
+    <h4>${p.name}</h4>
+    <div style="color:${p.open?'#009960':'#c0392b'};font-weight:800;margin-bottom:4px">${p.open?'● Ouverte':'● Fermée'} — ${p.hours}</div>
+    <div style="font-size:11px;color:#555;margin-bottom:8px">📍 ${p.address} · ${p.dist} km</div>
+    <div class="row">
+      <button class="lb g" onclick="call('${p.phone}')">📞 Appeler</button>
+      <button class="lb y" onclick="doRoute(${p.id})">🗺️ Itinéraire</button>
+    </div>
+  </div>`});
+  m.addListener('click',()=>{iw.open(gmap,m);selCard(p.id,false);});
+  gmarkers[p.id]=m;
+}
+
+function flyTo(p,openInfo=true){
+  if(!gmap) return;
+  gmap.panTo({lat:p.lat,lng:p.lng});
+  gmap.setZoom(16);
+  if(openInfo) gmarkers[p.id]?.marker?.click();
+}
+
+function doRoute(id){
+  const p=PHARMS.find(x=>x.id===id);
+  if(!p||!gmap) return;
+  if(!navigator.geolocation){
+    alert('Géolocalisation requise pour l\'itinéraire.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const origin={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    const dest={lat:p.lat,lng:p.lng};
+    directionsService.route({
+      origin,destination:dest,
+      travelMode:google.maps.TravelMode.DRIVING
+    },function(res,status){
+      if(status==='OK'){
+        directionsRenderer.setDirections(res);
+        const leg=res.routes[0].legs[0];
+        document.getElementById('rdest').textContent=p.name;
+        document.getElementById('rdist').textContent=leg.distance.text;
+        document.getElementById('rtime').textContent='· ~'+leg.duration.text;
+        document.getElementById('routebar').classList.add('show');
+        gmap.fitBounds(res.routes[0].bounds);
+      } else {
+        // Fallback : ouvre dans Google Maps externe
+        window.open(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`,'_blank');
+        document.getElementById('rdest').textContent=p.name;
+        document.getElementById('rdist').textContent=p.dist+' km (approx.)';
+        document.getElementById('routebar').classList.add('show');
+      }
+    });
+  },()=>{
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`,'_blank');
+  });
+}
+
+function closeRoute(){
+  if(directionsRenderer) directionsRenderer.setDirections({routes:[]});
+  document.getElementById('routebar').classList.remove('show');
+}
+
+function toggleTraffic(){
+  if(!gmap) return;
+  if(!trafficLayer) trafficLayer=new google.maps.TrafficLayer();
+  trafficOn=!trafficOn;
+  trafficLayer.setMap(trafficOn?gmap:null);
+}
+
+function toggleSatellite(){
+  if(!gmap) return;
+  const cur=gmap.getMapTypeId();
+  gmap.setMapTypeId(cur==='satellite'?'roadmap':'satellite');
+}
+
+function locMe(){
+  if(!navigator.geolocation){alert('Géolocalisation non supportée.');return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:lat,longitude:lng}=pos.coords;
+    if(gmap){
+      const me=new google.maps.Marker({
+        position:{lat,lng},map:gmap,
+        icon:{path:google.maps.SymbolPath.CIRCLE,scale:9,fillColor:'#FFD166',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},
+        title:'Ma position'
+      });
+      gmap.panTo({lat,lng});gmap.setZoom(14);
+    }
+    PHARMS.forEach(p=>{p.dist=+calcDist(lat,lng,p.lat,p.lng).toFixed(1);});
+    PHARMS.sort((a,b)=>a.dist-b.dist);
+    document.getElementById('sdist').textContent=PHARMS[0].dist+' km';
+    renderList();
+  },()=>alert('Accès position refusé.'));
+}
+
+function calcDist(la1,lo1,la2,lo2){
+  const R=6371,dLa=(la2-la1)*Math.PI/180,dLo=(lo2-lo1)*Math.PI/180;
+  const a=Math.sin(dLa/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dLo/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function call(n){window.location.href='tel:'+n;}
+
+// =================== LIST ===================
+function getF(){
+  return PHARMS
+    .filter(p=>commune==='Toutes'||p.commune===commune)
+    .filter(p=>!openOnly||p.open)
+    .filter(p=>{const q=document.getElementById('si').value.toLowerCase();return !q||p.name.toLowerCase().includes(q)||p.commune.toLowerCase().includes(q)||p.address.toLowerCase().includes(q);})
+    .sort((a,b)=>sortMode==='name'?a.name.localeCompare(b.name):sortMode==='open'?(b.open-a.open||a.dist-b.dist):a.dist-b.dist);
+}
+
+function renderList(){
+  const data=getF();
+  const el=document.getElementById('plist');
+  if(!data.length){el.innerHTML='<div style="text-align:center;padding:32px;color:var(--dim);font-size:12px;">Aucune pharmacie trouvée</div>';return;}
+  el.innerHTML=data.map((p,i)=>`
+    <div class="pc ${selId===p.id?'sel':''}" onclick="selCard(${p.id},true)" style="animation-delay:${i*0.04}s">
+      <div class="ph">
+        <div class="pn">${p.name}</div>
+        <div class="${p.open?'ob':'cb'}">${p.open?'● Ouverte':'● Fermée'}</div>
+      </div>
+      <div class="pm">
+        <span>📍 ${p.commune}</span>
+        <span>📏 ${p.dist} km</span>
+        <span>🕐 ${p.hours}</span>
+      </div>
+      ${p.note?`<div style="font-size:10px;color:var(--dim);margin-bottom:6px;font-style:italic">${p.note}</div>`:''}
+      <div class="pa">
+        <button class="bs bc" onclick="call('${p.phone}');event.stopPropagation()">📞 Appeler</button>
+        <button class="bs br" onclick="doRoute(${p.id});event.stopPropagation()">🗺️ Itinéraire</button>
+        <button class="bs bi" onclick="zoomTo(${p.id});event.stopPropagation()">🔍 Carte</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selCard(id, flyToIt=false){
+  selId=id;renderList();
+  if(flyToIt){const p=PHARMS.find(x=>x.id===id);if(p&&gmap){gmap.panTo({lat:p.lat,lng:p.lng});gmap.setZoom(16);}}
+}
+function zoomTo(id){const p=PHARMS.find(x=>x.id===id);if(p&&gmap){gmap.panTo({lat:p.lat,lng:p.lng});gmap.setZoom(17);}}
+
+function filt(){const v=document.getElementById('si').value;document.getElementById('clr').style.display=v?'':'none';renderList();}
+function clrS(){document.getElementById('si').value='';document.getElementById('clr').style.display='none';renderList();}
+function fC(c,el){commune=c;document.querySelectorAll('.chip:not(.open-chip)').forEach(x=>x.classList.remove('on'));el.classList.add('on');renderList();}
+function fOpen(el){openOnly=!openOnly;el.classList.toggle('on',openOnly);renderList();}
+function sSort(m,el){sortMode=m;document.querySelectorAll('.sbtn2').forEach(x=>x.classList.remove('on'));el.classList.add('on');renderList();}
+
+// =================== STATS ===================
+function updateStats(){
+  const o=PHARMS.filter(p=>p.open).length;
+  document.getElementById('stot').textContent=PHARMS.length;
+  document.getElementById('sopen').textContent=o;
+  document.getElementById('nc').textContent=o;
+}
+
+// =================== TABS ===================
+function swTab(id,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  ['list','chat','urgence'].forEach(t=>{document.getElementById('p-'+t).classList.toggle('hide',t!==id);});
+}
+
+// =================== URGENCES ===================
+function renderUrgences(){
+  const w=document.getElementById('urg-wrap');
+  w.innerHTML=`
+  <div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:10px;letter-spacing:.5px;">NUMÉROS D'URGENCE DAKAR</div>
+  ${URGENCES_DATA.map(u=>`
+    <div class="ucard">
+      <div>
+        <div style="font-size:13px;font-weight:800;">${u.label}</div>
+        <div style="font-size:11px;color:var(--dim);">${u.desc}</div>
+      </div>
+      <button class="ucall" onclick="call('${u.num}')" style="background:rgba(0,0,0,.2);border:1px solid ${u.color};color:${u.color};">📞 ${u.num}</button>
+    </div>
+  `).join('')}
+
+  <div class="wbox" style="background:rgba(255,90,95,.07);border:1px solid rgba(255,90,95,.25);margin-top:6px;">
+    <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:8px;">🚨 Urgence vitale — Protocole</div>
+    <div style="font-size:11px;line-height:1.7;color:var(--text);">
+      <b>1.</b> Appelez le <b>15</b> (SAMU) immédiatement<br>
+      <b>2.</b> Inconscient + ne respire pas → RCP (30 compressions / 2 insufflations, 100–120/min)<br>
+      <b>3.</b> Inconscient mais respire → Position Latérale de Sécurité (PLS)<br>
+      <b>4.</b> Saignement → compression directe ferme 10–15 min sans relâcher<br>
+      <b>5.</b> Brûlure → eau froide 15–25°C pendant 10–15 min minimum
+    </div>
+    <div class="src" style="margin-top:8px;">ERC 2025 · CFRC · SAMU Sénégal</div>
+  </div>
+
+  <div class="wbox" style="background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.2);">
+    <div style="font-size:12px;font-weight:800;color:var(--acc);margin-bottom:8px;">⚠️ Signes d'alarme — Paludisme grave</div>
+    <div style="font-size:11px;line-height:1.7;color:var(--text);">
+      • Fièvre + confusion mentale ou convulsions<br>
+      • Urines foncées (marron / rouge)<br>
+      • Difficultés respiratoires<br>
+      • Enfant qui refuse de boire<br>
+      • Ictère (jaunisse)<br>
+      → <b>Hospitalisation immédiate</b>
+    </div>
+    <div class="src" style="margin-top:8px;">OMS Malaria 2023 · PNLP Sénégal</div>
+  </div>
+
+  <div class="wbox" style="background:rgba(0,195,122,.05);border:1px solid rgba(0,195,122,.2);">
+    <div style="font-size:12px;font-weight:800;color:var(--g);margin-bottom:8px;">🤰 Urgences obstétricales</div>
+    <div style="font-size:11px;line-height:1.7;color:var(--text);">
+      Consultez en urgence si :<br>
+      • Saignement vaginal abondant (quel que soit le trimestre)<br>
+      • Contractions avant 37 SA (menace d'accouchement prématuré)<br>
+      • Absence de mouvements fœtaux > 12h<br>
+      • Maux de tête violents + troubles visuels + œdèmes → pré-éclampsie<br>
+      • Fièvre + douleurs abdominales
+    </div>
+    <div class="src" style="margin-top:8px;">PNLP Sénégal · OMS Soins prénataux 2016</div>
+  </div>`;
+}
+
+// =================== CHATBOT ===================
+function getResp(txt){
+  const low=txt.toLowerCase();
+  for(const [keys,val] of Object.entries(KB)){
+    if(keys.split('|').some(k=>low.includes(k))){
+      return `<b>${val.titre}</b><br><br>${val.corps}<br><br><span class="src">📚 ${val.src}</span>`;
+    }
+  }
+  if(low.includes('pharmacie')||low.includes('garde')||low.includes('proche')||low.includes('ouverte')){
+    return "Consultez l'onglet <b>📋 Pharmacies</b> pour trouver les pharmacies de garde les plus proches avec appel direct et itinéraire sur Google Maps !";
+  }
+  return `Je peux vous conseiller sur :<br><br>
+• 🦟 <b>Paludisme</b> — protocole PNLP Sénégal<br>
+• 🤰 <b>Grossesse & médicaments</b> — données CRAT 2025 / VIDAL<br>
+• ❤️ <b>RCP & arrêt cardiaque</b> — ERC 2025<br>
+• 🔥 <b>Brûlures & blessures</b> — premiers secours<br>
+• 🌡️ <b>Fièvre</b> — posologies adulte et enfant<br>
+• ⚡ <b>Convulsions</b><br>
+• 💊 <b>Interactions médicamenteuses</b><br>
+• 🤢 <b>Diarrhée et réhydratation</b><br><br>
+<span class="src">⚠️ Conseil informatif — pas de diagnostic médical · Urgence : <b>15</b></span>`;
+}
+
+function addMsg(txt,role){
+  const el=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className=`msg ${role==='bot'?'b':'u'}`;
+  d.innerHTML=`${role==='bot'?'<div class="mi">💊</div>':''}<div class="mb">${txt}</div>${role==='user'?'<div class="mi">👤</div>':''}`;
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
+
+function sendMsg(){
+  const inp=document.getElementById('ci');const t=inp.value.trim();
+  if(!t) return;inp.value='';
+  document.getElementById('qrrow').style.display='none';
+  addMsg(t,'user');
+  const el=document.getElementById('msgs');
+  const td=document.createElement('div');td.className='msg b';td.id='ty';
+  td.innerHTML='<div class="mi">💊</div><div class="mb"><div class="typ"><span></span><span></span><span></span></div></div>';
+  el.appendChild(td);el.scrollTop=el.scrollHeight;
+  setTimeout(()=>{document.getElementById('ty')?.remove();addMsg(getResp(t),'bot');},700+Math.random()*500);
+}
+
+function sQ(btn){document.getElementById('ci').value=btn.textContent.trim();sendMsg();}
+function ck(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+
+// Load saved key if exists
+window.addEventListener('load',()=>{
+  const k=localStorage.getItem('gm_key');
+  if(k){document.getElementById('apikey-input').value=k;loadGoogleMaps();}
+});
+</script>
+</body>
+</html>
